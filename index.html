@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#B8922A;--gold-light:#D4A843;--gold-bg:#FDF8EE;
+  --dark:#1A1A14;--text:#2C2C24;--muted:#8A8578;--border:#E8E2D8;
+  --white:#FFFFFF;--bg:#F9F7F4;--red:#C94C4C;--green:#3A9E6A;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.screen{display:none;flex-direction:column;min-height:100vh;animation:fadeIn .3s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
+.topbar-brand{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:.06em;color:var(--dark)}
+.topbar-sub{font-size:10px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-top:1px}
+.cart-btn{background:var(--dark);color:#fff;border:none;border-radius:50px;padding:9px 18px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s}
+.cart-btn:hover{background:var(--gold)}
+.cart-count{background:var(--gold);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600}
+
+/* HERO */
+.hero{padding:28px 20px 22px;background:linear-gradient(135deg,var(--gold-bg) 0%,#fff 100%);border-bottom:1px solid var(--border)}
+.table-badge{display:inline-flex;align-items:center;gap:6px;background:var(--dark);border-radius:50px;padding:5px 14px;font-size:11px;color:#fff;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;line-height:1.1;letter-spacing:.01em;margin-bottom:6px;color:var(--dark)}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* CATEGORIES */
+.cats{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:var(--white)}
+.cats::-webkit-scrollbar{display:none}
+.cat-btn{flex-shrink:0;background:transparent;border:1.5px solid var(--border);border-radius:50px;padding:7px 18px;font-size:12px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;font-weight:500}
+.cat-btn.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.cat-btn:hover:not(.active){border-color:var(--gold);color:var(--gold)}
+
+/* MENU */
+.menu-body{flex:1;padding:0 0 120px;background:var(--bg)}
+.section-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:20px 20px 10px;font-weight:600}
+.menu-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--white);cursor:pointer;transition:background .18s;margin-bottom:1px}
+.menu-item:hover{background:var(--gold-bg)}
+.item-img{width:76px;height:76px;border-radius:12px;flex-shrink:0;object-fit:cover;background:var(--border)}
+.item-info{flex:1;min-width:0}
+.item-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;letter-spacing:.01em;margin-bottom:3px;color:var(--dark)}
+.item-desc{font-size:11px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:2px 6px;font-weight:600}
+.tag-veg{background:#E8F5E8;color:#3A9E6A}
+.tag-chef{background:var(--gold-bg);color:var(--gold)}
+.tag-spicy{background:#FDEAEA;color:var(--red)}
+.item-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.item-price{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--dark)}
+.add-btn{width:32px;height:32px;border-radius:50%;background:var(--dark);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;line-height:1}
+.add-btn:hover{background:var(--gold)}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-ctrl button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);color:var(--dark);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;font-weight:600}
+.qty-ctrl button:hover{background:var(--dark);color:#fff;border-color:var(--dark)}
+.qty-ctrl span{font-size:14px;min-width:18px;text-align:center;font-weight:600}
+
+/* CART */
+.cart-header{padding:22px 20px 16px;border-bottom:1px solid var(--border);background:var(--white)}
+.back-btn{background:transparent;border:none;color:var(--muted);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;margin-bottom:14px;padding:0}
+.back-btn:hover{color:var(--text)}
+.cart-header h2{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;color:var(--dark)}
+.cart-items{flex:1;background:var(--bg)}
+.cart-item{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--white);margin-bottom:1px}
+.cart-item-img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--border)}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:15px;font-family:'Cormorant Garamond',serif;color:var(--dark);font-weight:400}
+.cart-item-price{font-size:12px;color:var(--muted);margin-top:2px}
+.cart-item-qty{display:flex;align-items:center;gap:8px}
+.cart-item-qty button{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);color:var(--dark);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.cart-item-qty button:hover{background:var(--dark);color:#fff}
+.cart-item-qty span{font-size:13px;min-width:18px;text-align:center;font-weight:600}
+.cart-footer{padding:20px;border-top:2px solid var(--border);background:var(--white)}
+.total-row{display:flex;justify-content:space-between;margin-bottom:7px}
+.total-row span:first-child{font-size:13px;color:var(--muted)}
+.total-row span:last-child{font-size:13px;color:var(--text)}
+.total-row.grand span{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--dark)}
+.special-note{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;width:100%;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;resize:none;margin:14px 0;outline:none}
+.special-note::placeholder{color:var(--muted)}
+.special-note:focus{border-color:var(--gold)}
+.checkout-btn{width:100%;padding:16px;border-radius:12px;background:var(--dark);border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:#fff;cursor:pointer;transition:background .2s;letter-spacing:.02em}
+.checkout-btn:hover{background:var(--gold)}
+.pay-later-btn{width:100%;padding:12px;border-radius:12px;background:transparent;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;margin-top:8px;transition:all .2s}
+.pay-later-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* PAYMENT */
+.pay-wrap{padding:22px 20px;flex:1;overflow-y:auto;background:var(--bg)}
+.pay-wrap h2{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;margin-bottom:6px;color:var(--dark)}
+.pay-wrap > p{font-size:13px;color:var(--muted);margin-bottom:22px}
+.pay-summary{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:18px}
+.pay-sum-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+.pay-sum-row.total{border-top:1.5px solid var(--border);margin-top:8px;padding-top:12px;font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--dark);font-weight:600}
+.pay-methods{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.pay-method{display:flex;align-items:center;gap:14px;padding:16px;border-radius:12px;border:1.5px solid var(--border);background:var(--white);cursor:pointer;transition:all .2s}
+.pay-method:hover,.pay-method.selected{border-color:var(--gold);background:var(--gold-bg)}
+.pay-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.pay-method-info{flex:1}
+.pay-method-name{font-size:14px;font-weight:600;color:var(--dark)}
+.pay-method-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.pay-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gold);transition:all .2s}
+.pay-method.selected .pay-check{background:var(--dark);color:#fff;border-color:var(--dark)}
+.pay-btn{width:100%;padding:16px;border-radius:12px;background:var(--dark);border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:#fff;cursor:pointer;transition:background .2s}
+.pay-btn:hover{background:var(--gold)}
+
+/* CONFIRM */
+.confirm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 24px;text-align:center;background:var(--bg)}
+.confirm-icon{width:72px;height:72px;border-radius:50%;background:var(--dark);display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.confirm-check{width:26px;height:16px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg);margin-top:-6px}
+.confirm-wrap h2{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;margin-bottom:8px;color:var(--dark)}
+.confirm-wrap > p{font-size:13px;color:var(--muted);line-height:1.7;max-width:260px}
+.order-num{margin:22px 0;padding:16px 32px;background:var(--white);border:1.5px solid var(--border);border-radius:14px}
+.order-num-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.order-num-val{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--dark);letter-spacing:.06em}
+.status-track{width:100%;max-width:260px;margin:0 auto 24px}
+.status-step{display:flex;align-items:flex-start;gap:12px;padding:6px 0}
+.step-left{display:flex;flex-direction:column;align-items:center}
+.step-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-top:2px}
+.step-dot.done{background:var(--dark)}
+.step-dot.active{background:var(--gold);box-shadow:0 0 0 3px rgba(184,146,42,.2);animation:pulse 1.5s infinite}
+.step-dot.wait{background:var(--border)}
+.step-line{width:1.5px;height:20px;background:var(--border);margin-top:3px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(184,146,42,.2)}50%{box-shadow:0 0 0 6px rgba(184,146,42,.08)}}
+.step-info{flex:1}
+.step-name{font-size:13px;color:var(--text);font-weight:500}
+.step-name.active{color:var(--gold)}
+.step-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.new-order-btn{margin-top:4px;background:transparent;border:1.5px solid var(--border);color:var(--muted);border-radius:50px;padding:10px 24px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.new-order-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* KDS */
+.kds-screen{flex:1;background:#F0EDE8;padding:20px}
+.kds-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.kds-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--dark)}
+.kds-live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-weight:500}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+.kds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.kds-card{background:var(--white);border-radius:14px;border-top:4px solid var(--gold);padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.kds-card.urgent{border-top-color:var(--red)}
+.kds-card.done{border-top-color:var(--green);opacity:.6}
+.kds-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.kds-table{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--dark)}
+.kds-time{font-size:11px;padding:3px 9px;border-radius:50px;background:var(--gold-bg);color:var(--gold);font-weight:600}
+.kds-time.urgent{background:#FDEAEA;color:var(--red)}
+.kds-items{border-top:1px solid var(--border);padding-top:8px}
+.kds-item{display:flex;padding:5px 0;font-size:12px;border-bottom:1px solid var(--border);color:var(--text)}
+.kds-item:last-child{border:none}
+.kds-qty{color:var(--gold);font-weight:700;margin-right:6px;flex-shrink:0}
+.kds-note{font-size:10px;color:var(--muted);margin-top:2px;font-style:italic}
+.kds-mark-btn{width:100%;margin-top:12px;padding:10px;border-radius:8px;border:1.5px solid var(--green);background:transparent;color:var(--green);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;font-weight:600}
+.kds-mark-btn:hover{background:var(--green);color:#fff}
+.kds-card.done .kds-mark-btn{border-color:var(--border);color:var(--muted)}
+
+/* MANAGER DASHBOARD */
+.mgr-screen{flex:1;background:var(--bg);overflow-y:auto}
+.mgr-topbar{background:var(--white);border-bottom:1px solid var(--border);padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.mgr-topbar h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--dark)}
+.mgr-date{font-size:11px;color:var(--muted)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px 0}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--dark)}
+.stat-sub{font-size:11px;color:var(--green);margin-top:4px;font-weight:500}
+.stat-card.highlight{background:var(--dark)}
+.stat-card.highlight .stat-label{color:rgba(255,255,255,.5)}
+.stat-card.highlight .stat-val{color:#fff}
+.stat-card.highlight .stat-sub{color:var(--gold-light)}
+.mgr-section{padding:16px 16px 0}
+.mgr-section-title{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600}
+.table-row{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.table-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--dark)}
+.table-status{font-size:11px;padding:4px 10px;border-radius:50px;font-weight:600}
+.ts-active{background:#E8F5EE;color:var(--green)}
+.ts-billing{background:var(--gold-bg);color:var(--gold)}
+.ts-empty{background:var(--bg);color:var(--muted)}
+.table-amount{font-size:14px;font-weight:600;color:var(--dark)}
+.top-dish{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.dish-rank{width:28px;height:28px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.dish-rank.gold{background:var(--gold)}
+.dish-name{flex:1;font-size:14px;font-weight:500;color:var(--dark)}
+.dish-orders{font-size:12px;color:var(--muted)}
+.mgr-pad{padding-bottom:120px}
+
+/* DEMO SWITCHER */
+.demo-switcher{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.97);border-top:1.5px solid var(--border);padding:10px 12px 14px;display:flex;gap:6px}
+.demo-btn{flex:1;padding:9px 2px;border-radius:10px;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;cursor:pointer;transition:all .2s;background:var(--white);color:var(--muted)}
+.demo-btn.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+</style>
+</head>
+<body>
+
+<!-- MENU SCREEN -->
+<div class="screen active" id="s-menu">
+  <div class="topbar">
+    <div>
+      <div class="topbar-brand">Eclat</div>
+      <div class="topbar-sub">Fine Dining</div>
+    </div>
+    <button class="cart-btn" onclick="showCart()">Cart <span class="cart-count" id="cart-count">0</span></button>
+  </div>
+  <div class="hero">
+    <div class="table-badge">Table 07</div>
+    <h1>An <em>evening</em><br>to remember</h1>
+    <p>Curated seasonal menu &mdash; Chef Arnav Kapoor</p>
+  </div>
+  <div class="cats">
+    <button class="cat-btn active" onclick="filterCat(this,'all')">All</button>
+    <button class="cat-btn" onclick="filterCat(this,'starters')">Starters</button>
+    <button class="cat-btn" onclick="filterCat(this,'mains')">Mains</button>
+    <button class="cat-btn" onclick="filterCat(this,'desserts')">Desserts</button>
+    <button class="cat-btn" onclick="filterCat(this,'drinks')">Drinks</button>
+  </div>
+  <div class="menu-body" id="menu-list"></div>
+</div>
+
+<!-- CART SCREEN -->
+<div class="screen" id="s-cart">
+  <div class="cart-header">
+    <button class="back-btn" onclick="showScreen('s-menu')">&larr; Back to menu</button>
+    <h2>Your order</h2>
+  </div>
+  <div class="cart-items" id="cart-list"></div>
+  <div class="cart-footer">
+    <div class="total-row"><span>Subtotal</span><span id="sub-total">GBP 0.00</span></div>
+    <div class="total-row"><span>Service (12.5%)</span><span id="svc-total">GBP 0.00</span></div>
+    <div class="total-row grand"><span>Total</span><span id="grand-total">GBP 0.00</span></div>
+    <textarea class="special-note" rows="2" placeholder="Special requests or dietary notes..."></textarea>
+    <button class="checkout-btn" onclick="showScreen('s-pay');renderPaySummary()">Pay now &rarr;</button>
+    <button class="pay-later-btn" onclick="showScreen('s-confirm')">Place order &mdash; pay after dining</button>
+  </div>
+</div>
+
+<!-- PAYMENT SCREEN -->
+<div class="screen" id="s-pay">
+  <div class="pay-wrap">
+    <button class="back-btn" onclick="showScreen('s-cart')">&larr; Back</button>
+    <h2>Payment</h2>
+    <p>Choose how you would like to pay</p>
+    <div class="pay-summary" id="pay-summary"></div>
+    <div class="pay-methods">
+      <div class="pay-method selected" onclick="selectPay(this)">
+        <div class="pay-icon" style="background:var(--gold-bg);color:var(--gold)">CARD</div>
+        <div class="pay-method-info"><div class="pay-method-name">Credit / Debit card</div><div class="pay-method-sub">Visa, Mastercard, Amex</div></div>
+        <div class="pay-check">&#10003;</div>
+      </div>
+      <div class="pay-method" onclick="selectPay(this)">
+        <div class="pay-icon" style="background:#F0F0F0;color:#333;font-size:13px"> Pay</div>
+        <div class="pay-method-info"><div class="pay-method-name">Apple Pay</div><div class="pay-method-sub">Touch or Face ID</div></div>
+        <div class="pay-check">&#10003;</div>
+      </div>
+      <div class="pay-method" onclick="selectPay(this)">
+        <div class="pay-icon" style="background:#EAF2FF;color:#4285F4;font-size:12px">GPay</div>
+        <div class="pay-method-info"><div class="pay-method-name">Google Pay</div><div class="pay-method-sub">Tap to pay instantly</div></div>
+        <div class="pay-check">&#10003;</div>
+      </div>
+    </div>
+    <button class="pay-btn" onclick="placeOrder()">Confirm payment</button>
+  </div>
+</div>
+
+<!-- CONFIRMED SCREEN -->
+<div class="screen" id="s-confirm">
+  <div class="confirm-wrap">
+    <div class="confirm-icon"><div class="confirm-check"></div></div>
+    <h2>Order placed!</h2>
+    <p>Your order has been sent to the kitchen. Sit back and enjoy the ambience.</p>
+    <div class="order-num">
+      <div class="order-num-label">Order number</div>
+      <div class="order-num-val">#0042</div>
+    </div>
+    <div class="status-track">
+      <div class="status-step">
+        <div class="step-left"><div class="step-dot done"></div><div class="step-line"></div></div>
+        <div class="step-info"><div class="step-name">Order received</div><div class="step-sub">Just now</div></div>
+      </div>
+      <div class="status-step">
+        <div class="step-left"><div class="step-dot active"></div><div class="step-line"></div></div>
+        <div class="step-info"><div class="step-name active">Preparing your food</div><div class="step-sub">Chef is on it</div></div>
+      </div>
+      <div class="status-step">
+        <div class="step-left"><div class="step-dot wait"></div></div>
+        <div class="step-info"><div class="step-name">Ready to serve</div><div class="step-sub">Coming soon</div></div>
+      </div>
+    </div>
+    <button class="new-order-btn" onclick="showScreen('s-menu')">Browse menu again</button>
+  </div>
+</div>
+
+<!-- KDS SCREEN -->
+<div class="screen" id="s-kds">
+  <div class="kds-screen">
+    <div class="kds-header">
+      <div class="kds-title">Kitchen Display</div>
+      <div class="kds-live"><span class="live-dot"></span>Live orders</div>
+    </div>
+    <div class="kds-grid" id="kds-grid"></div>
+  </div>
+</div>
+
+<!-- MANAGER DASHBOARD -->
+<div class="screen" id="s-mgr">
+  <div class="mgr-screen">
+    <div class="mgr-topbar">
+      <h2>Manager Dashboard</h2>
+      <div class="mgr-date">Monday, 27 Apr 2026</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card highlight">
+        <div class="stat-label">Today's Revenue</div>
+        <div class="stat-val">GBP 1,284</div>
+        <div class="stat-sub">+18% vs yesterday</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Customers Today</div>
+        <div class="stat-val">38</div>
+        <div class="stat-sub" style="color:var(--green)">11 tables served</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Order Value</div>
+        <div class="stat-val">GBP 116</div>
+        <div class="stat-sub" style="color:var(--green)">Per table</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Tables</div>
+        <div class="stat-val">4</div>
+        <div class="stat-sub" style="color:var(--gold)">2 awaiting bill</div>
+      </div>
+    </div>
+    <div class="mgr-section">
+      <div class="mgr-section-title">Live Table Status</div>
+      <div class="table-row">
+        <div><div class="table-name">Table 03</div><div style="font-size:11px;color:var(--muted)">3 guests &mdash; ordered 22 min ago</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="table-amount">GBP 186</div><div class="table-status ts-active">Dining</div></div>
+      </div>
+      <div class="table-row">
+        <div><div class="table-name">Table 07</div><div style="font-size:11px;color:var(--muted)">2 guests &mdash; ordered 48 min ago</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="table-amount">GBP 139</div><div class="table-status ts-billing">Awaiting bill</div></div>
+      </div>
+      <div class="table-row">
+        <div><div class="table-name">Table 11</div><div style="font-size:11px;color:var(--muted)">4 guests &mdash; ordered 8 min ago</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="table-amount">GBP 312</div><div class="table-status ts-active">Dining</div></div>
+      </div>
+      <div class="table-row">
+        <div><div class="table-name">Table 02</div><div style="font-size:11px;color:var(--muted)">Empty</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="table-amount" style="color:var(--muted)">---</div><div class="table-status ts-empty">Available</div></div>
+      </div>
+    </div>
+    <div class="mgr-section">
+      <div class="mgr-section-title">Top Dishes Today</div>
+      <div class="top-dish"><div class="dish-rank gold">1</div><div class="dish-name">Wagyu Striploin</div><div class="dish-orders">14 orders</div></div>
+      <div class="top-dish"><div class="dish-rank">2</div><div class="dish-name">Chocolate Fondant</div><div class="dish-orders">11 orders</div></div>
+      <div class="top-dish"><div class="dish-rank">3</div><div class="dish-name">Seared Scallops</div><div class="dish-orders">9 orders</div></div>
+    </div>
+    <div class="mgr-pad"></div>
+  </div>
+</div>
+
+<!-- DEMO SWITCHER -->
+<div class="demo-switcher">
+  <button class="demo-btn active" id="btn-menu" onclick="demoView('menu')">Menu</button>
+  <button class="demo-btn" id="btn-cart" onclick="demoView('cart')">Cart</button>
+  <button class="demo-btn" id="btn-pay" onclick="demoView('pay')">Pay</button>
+  <button class="demo-btn" id="btn-kds" onclick="demoView('kds')">Kitchen</button>
+  <button class="demo-btn" id="btn-mgr" onclick="demoView('mgr')">Manager</button>
+</div>
+
+<script>
+var MENU=[
+  {id:1,cat:'starters',name:'Seared Scallops',desc:'Champagne beurre blanc, caviar, micro herbs',price:22,tags:['chef'],photo:'https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=200&h=200&fit=crop&auto=format'},
+  {id:2,cat:'starters',name:'Burrata',desc:'Heirloom tomatoes, aged balsamic, basil oil',price:16,tags:['veg'],photo:'https://images.unsplash.com/photo-1608897013039-887f21d8c804?w=200&h=200&fit=crop&auto=format'},
+  {id:3,cat:'starters',name:'Duck Liver Pate',desc:'Brioche toast, port wine jelly, cornichons',price:18,tags:[],photo:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&h=200&fit=crop&auto=format'},
+  {id:4,cat:'mains',name:'Wagyu Striploin',desc:'Truffle jus, dauphinoise potato, asparagus',price:68,tags:['chef'],photo:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=200&h=200&fit=crop&auto=format'},
+  {id:5,cat:'mains',name:'Pan-Roasted Halibut',desc:'Saffron veloute, samphire, lemon caper butter',price:44,tags:[],photo:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=200&h=200&fit=crop&auto=format'},
+  {id:6,cat:'mains',name:'Mushroom Risotto',desc:'Porcini, parmesan crisp, truffle oil, chives',price:28,tags:['veg'],photo:'https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=200&h=200&fit=crop&auto=format'},
+  {id:7,cat:'mains',name:'Rack of Lamb',desc:'Pistachio crust, ratatouille, rosemary jus',price:52,tags:['spicy'],photo:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop&auto=format'},
+  {id:8,cat:'desserts',name:'Creme Brulee',desc:'Madagascar vanilla, seasonal berry compote',price:12,tags:['veg'],photo:'https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=200&h=200&fit=crop&auto=format'},
+  {id:9,cat:'desserts',name:'Chocolate Fondant',desc:'Salted caramel, vanilla ice cream, tuile',price:14,tags:['veg','chef'],photo:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=200&h=200&fit=crop&auto=format'},
+  {id:10,cat:'drinks',name:'Champagne',desc:'Moet & Chandon Brut, NV 125ml',price:16,tags:[],photo:'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?w=200&h=200&fit=crop&auto=format'},
+  {id:11,cat:'drinks',name:'House Red Wine',desc:'Sommelier curated pairing',price:22,tags:['chef'],photo:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=200&h=200&fit=crop&auto=format'},
+  {id:12,cat:'drinks',name:'Mocktail Garden',desc:'Elderflower, cucumber, mint, sparkling water',price:9,tags:['veg'],photo:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=200&h=200&fit=crop&auto=format'}
+];
+
+var cart={};
+var activeCat='all';
+
+function fmtP(n){return 'GBP '+n.toFixed(2)}
+
+function renderMenu(){
+  var list=document.getElementById('menu-list');
+  var filtered=activeCat==='all'?MENU:MENU.filter(function(i){return i.cat===activeCat});
+  var cats=[];filtered.forEach(function(i){if(cats.indexOf(i.cat)<0)cats.push(i.cat)});
+  var html='';
+  cats.forEach(function(cat){
+    html+='<div class="section-label">'+cat.charAt(0).toUpperCase()+cat.slice(1)+'</div>';
+    filtered.filter(function(i){return i.cat===cat}).forEach(function(item){
+      var qty=cart[item.id]||0;
+      var tags=item.tags.map(function(t){return'<span class="tag tag-'+t+'">'+(t==='chef'?"Chef's pick":t==='veg'?'Vegetarian':'Spicy')+'</span>'}).join('');
+      var ctrl=qty===0
+        ?'<button class="add-btn" onclick="addItem('+item.id+')">+</button>'
+        :'<div class="qty-ctrl"><button onclick="removeItem('+item.id+')">&#8722;</button><span>'+qty+'</span><button onclick="addItem('+item.id+')">+</button></div>';
+      html+='<div class="menu-item">'
+        +'<img class="item-img" src="'+item.photo+'" alt="'+item.name+'" onerror="this.style.background=\'#E8E2D8\'">'
+        +'<div class="item-info">'
+        +'<div class="item-name">'+item.name+'</div>'
+        +'<div class="item-desc">'+item.desc+'</div>'
+        +'<div class="item-tags">'+tags+'</div>'
+        +'</div>'
+        +'<div class="item-right">'
+        +'<div class="item-price">'+fmtP(item.price)+'</div>'
+        +ctrl
+        +'</div></div>';
+    });
+  });
+  list.innerHTML=html;
+  updateCartCount();
+}
+
+function addItem(id){cart[id]=(cart[id]||0)+1;renderMenu()}
+function removeItem(id){if(cart[id]>0)cart[id]--;if(cart[id]===0)delete cart[id];renderMenu()}
+function updateCartCount(){var t=0;Object.values(cart).forEach(function(v){t+=v});document.getElementById('cart-count').textContent=t}
+function filterCat(btn,cat){document.querySelectorAll('.cat-btn').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');activeCat=cat;renderMenu()}
+
+function calcTotals(){
+  var sub=0;Object.keys(cart).forEach(function(id){var m=MENU.find(function(i){return i.id==id});if(m)sub+=m.price*cart[id]});
+  var svc=sub*.125;return{sub:sub,svc:svc,grand:sub+svc};
+}
+
+function renderCart(){
+  var list=document.getElementById('cart-list');
+  var keys=Object.keys(cart);
+  if(!keys.length){list.innerHTML='<div style="text-align:center;padding:48px;color:var(--muted);font-size:14px">Your cart is empty</div>';return}
+  list.innerHTML=keys.map(function(id){
+    var m=MENU.find(function(i){return i.id==id});
+    return'<div class="cart-item">'
+      +'<img class="cart-item-img" src="'+m.photo+'" alt="'+m.name+'" onerror="this.style.background=\'#E8E2D8\'">'
+      +'<div class="cart-item-info"><div class="cart-item-name">'+m.name+'</div><div class="cart-item-price">'+fmtP(m.price)+' each</div></div>'
+      +'<div class="cart-item-qty">'
+      +'<button onclick="removeItem('+id+');renderCart();renderTotals()">&#8722;</button>'
+      +'<span>'+cart[id]+'</span>'
+      +'<button onclick="addItem('+id+');renderCart();renderTotals()">+</button>'
+      +'</div></div>';
+  }).join('');
+  renderTotals();
+}
+
+function renderTotals(){
+  var t=calcTotals();
+  document.getElementById('sub-total').textContent=fmtP(t.sub);
+  document.getElementById('svc-total').textContent=fmtP(t.svc);
+  document.getElementById('grand-total').textContent=fmtP(t.grand);
+}
+
+function renderPaySummary(){
+  var t=calcTotals();
+  document.getElementById('pay-summary').innerHTML=
+    '<div class="pay-sum-row"><span>Subtotal</span><span>'+fmtP(t.sub)+'</span></div>'
+    +'<div class="pay-sum-row"><span>Service (12.5%)</span><span>'+fmtP(t.svc)+'</span></div>'
+    +'<div class="pay-sum-row total"><span>Total</span><span>'+fmtP(t.grand)+'</span></div>';
+}
+
+function showCart(){showScreen('s-cart');renderCart()}
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});document.getElementById(id).classList.add('active')}
+function selectPay(el){document.querySelectorAll('.pay-method').forEach(function(m){m.classList.remove('selected')});el.classList.add('selected')}
+function placeOrder(){showScreen('s-confirm');cart={};renderMenu()}
+
+var KDS=[
+  {table:'T 03',time:'4 min',urgent:false,done:false,items:[{n:'Wagyu Striploin',q:1},{n:'Mushroom Risotto',q:1,note:'No truffle oil'},{n:'Champagne',q:2}]},
+  {table:'T 07',time:'12 min',urgent:true,done:false,items:[{n:'Seared Scallops',q:2},{n:'Duck Liver Pate',q:1},{n:'Rack of Lamb',q:2,note:'Medium rare'}]},
+  {table:'T 11',time:'2 min',urgent:false,done:false,items:[{n:'Burrata',q:1},{n:'Pan-Roasted Halibut',q:1}]},
+  {table:'T 02',time:'18 min',urgent:false,done:true,items:[{n:'Creme Brulee',q:2},{n:'Chocolate Fondant',q:1}]}
+];
+
+function renderKDS(){
+  document.getElementById('kds-grid').innerHTML=KDS.map(function(o,i){
+    return'<div class="kds-card'+(o.urgent?' urgent':'')+(o.done?' done':'')+'">'
+      +'<div class="kds-card-top"><div class="kds-table">'+o.table+'</div><div class="kds-time'+(o.urgent?' urgent':'')+'">'+o.time+'</div></div>'
+      +'<div class="kds-items">'+o.items.map(function(it){return'<div class="kds-item"><span class="kds-qty">'+it.q+'x</span>'+it.n+(it.note?'<div class="kds-note">'+it.note+'</div>':'')+'</div>'}).join('')+'</div>'
+      +'<button class="kds-mark-btn" onclick="markDone('+i+')">'+(o.done?'Served':'Mark as ready')+'</button>'
+      +'</div>';
+  }).join('');
+}
+function markDone(i){KDS[i].done=!KDS[i].done;renderKDS()}
+
+function demoView(v){
+  document.querySelectorAll('.demo-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('btn-'+v).classList.add('active');
+  if(v==='menu'){showScreen('s-menu')}
+  else if(v==='cart'){if(!Object.keys(cart).length){cart={4:1,1:2,8:1};renderMenu()}showCart()}
+  else if(v==='pay'){if(!Object.keys(cart).length){cart={4:1,6:1};renderMenu()}showScreen('s-pay');renderPaySummary()}
+  else if(v==='kds'){showScreen('s-kds');renderKDS()}
+  else if(v==='mgr'){showScreen('s-mgr')}
+}
+
+renderMenu();
+</script>
+</body>
+</html>
